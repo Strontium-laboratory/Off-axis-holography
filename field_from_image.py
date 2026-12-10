@@ -173,12 +173,74 @@ def field_from_image_taken(image):
     return E_0
 
 
+def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
+    # Makes the average of the optical density and phase from a series of images taken with the run manager sequence.
+    # The images must be named as 'ShotX_Atoms.pgm' and 'ShotX_Probe.pgm', where X is the shot number.
+    # Saves it in the folder 'Data\year\month\day\' as 'initial_shot-final_shot-OD.npy' and 'initial_shot-final_shot-phase.npy'.
+
+    # initial_shot: first shot number
+    # final_shot: last shot number
+    # xmin, xmax, ymin, ymax: coordinates of the region of interest
+
+    
+    shot_vector = np.arange(initial_shot, final_shot+1)
+    
+    for shot in shot_vector:
+        filename_atoms = filefolder + 'Shot' + str(shot) + '_Atoms.pgm'
+        with Image.open(filename_atoms) as image:
+            image = np.array(image)
+            image = image[ymin:ymax, xmin:xmax]  # Crop the image to the desired region
+            E0_atoms = field_from_image_taken(image)
+        filename_probe = filefolder + 'Shot' + str(shot) + '_Probe.pgm'    
+        with Image.open(filename_probe) as image:
+            image = np.array(image)
+            image = image[ymin:ymax, xmin:xmax]  # Crop the image to the desired region
+            E0_probe = field_from_image_taken(image)
+
+        OD = np.log(np.abs(E0_probe)**2/np.abs(E0_atoms)**2)
+        phase = np.angle(E0_atoms/E0_probe)
+
+        if shot == initial_shot:
+            OD_avg = OD
+            phase_avg = phase
+        else:
+            OD_avg += OD
+            phase_avg += phase
+
+    OD_avg /= len(shot_vector)
+    phase_avg /= len(shot_vector)
+
+    year = filefolder[-13:-9]
+    month = filefolder[-8:-6]
+    day = filefolder[-5:-3]
+
+    np.save('Data\\'+year+'\\'+month+'\\'+day+'\\'+str(initial_shot)+'-'+str(final_shot)+'-'+'OD.npy', OD_avg)
+    np.save('Data\\'+year+'\\'+month+'\\'+day+'\\'+str(initial_shot)+'-'+str(final_shot)+'-'+'phase.npy', phase_avg)
+
+    plt.figure(figsize=(12, 5))
+    plt.subplot(1, 2, 1)
+    plt.imshow(OD_avg, cmap='viridis')
+    plt.colorbar(label='Optical Density')
+    plt.clim(0, 0.5)
+    plt.title('Average Optical Density')
+    plt.subplot(1, 2, 2)
+    plt.imshow(phase_avg, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.colorbar(label='Phase (radians)')
+    plt.clim(-0.25, 0.25)
+    plt.title('Average Phase')
+    plt.tight_layout()
+    plt.show()
+
+
 def main():
 
     # Uncomment the line below if you want to work witgh the camera live
     field_from_image_live()
 
-    # # Here  we will work with images taken with the run manager sequence
+
+    # Uncomment the line below if you will work with images taken with the run manager sequence
+
+    # filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-09\\'
     # initial_shot = 3619
     # final_shot = 4119
 
@@ -192,51 +254,8 @@ def main():
     # ymin = 0
     # ymax = 960-1
 
-    # filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-09\\'
+    # field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder)
 
-    # shot_vector = np.arange(initial_shot, final_shot+1)
-
-    # for shot in shot_vector:
-    #     filename_atoms = filefolder + 'Shot' + str(shot) + '_Atoms.pgm'
-    #     with Image.open(filename_atoms) as image:
-    #         image = np.array(image)
-    #         image = image[ymin:ymax, xmin:xmax]  # Crop the image to the desired region
-    #         E0_atoms = field_from_image_taken(image)
-    #     filename_probe = filefolder + 'Shot' + str(shot) + '_Probe.pgm'    
-    #     with Image.open(filename_probe) as image:
-    #         image = np.array(image)
-    #         image = image[ymin:ymax, xmin:xmax]  # Crop the image to the desired region
-    #         E0_probe = field_from_image_taken(image)
-
-    #     OD = np.log(np.abs(E0_probe)**2/np.abs(E0_atoms)**2)
-    #     phase = np.angle(E0_atoms/E0_probe)
-
-    #     if shot == initial_shot:
-    #         OD_avg = OD
-    #         phase_avg = phase
-    #     else:
-    #         OD_avg += OD
-    #         phase_avg += phase
-
-    # OD_avg /= len(shot_vector)
-    # phase_avg /= len(shot_vector)
-
-    # np.save("OD.npy", OD_avg)
-    # np.save("phase.npy", phase_avg)
-
-    # plt.figure(figsize=(12, 5))
-    # plt.subplot(1, 2, 1)
-    # plt.imshow(OD_avg, cmap='viridis')
-    # plt.colorbar(label='Optical Density')
-    # plt.clim(0, 0.5)
-    # plt.title('Average Optical Density')
-    # plt.subplot(1, 2, 2)
-    # plt.imshow(phase_avg, cmap='twilight', vmin=-np.pi, vmax=np.pi)
-    # plt.colorbar(label='Phase (radians)')
-    # plt.clim(-0.25, 0.25)
-    # plt.title('Average Phase')
-    # plt.tight_layout()
-    # plt.show()
 
 
 
