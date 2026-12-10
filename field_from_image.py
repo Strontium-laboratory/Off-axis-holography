@@ -210,12 +210,17 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
     OD_avg /= len(shot_vector)
     phase_avg /= len(shot_vector)
 
-    year = filefolder[-13:-9]
-    month = filefolder[-8:-6]
-    day = filefolder[-5:-3]
+    year = filefolder[-11:-7]
+    month = filefolder[-6:-4]
+    day = filefolder[-3:-1]
 
-    np.save('Data\\'+year+'\\'+month+'\\'+day+'\\'+str(initial_shot)+'-'+str(final_shot)+'-'+'OD.npy', OD_avg)
-    np.save('Data\\'+year+'\\'+month+'\\'+day+'\\'+str(initial_shot)+'-'+str(final_shot)+'-'+'phase.npy', phase_avg)
+    folder_name = 'Data\\'+year+'\\'+year+'-'+month+'\\'+year+'-'+month+'-'+day 
+    print(folder_name)
+    if not os.path.exists(folder_name):
+        os.makedirs(folder_name)
+
+    np.save(folder_name+'\\'+'OD-'+str(initial_shot)+'-'+str(final_shot)+'.npy', OD_avg)
+    np.save(folder_name+'\\'+'phase-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase_avg)
 
     plt.figure(figsize=(12, 5))
     plt.subplot(1, 2, 1)
@@ -235,26 +240,26 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
 def main():
 
     # Uncomment the line below if you want to work witgh the camera live
-    field_from_image_live()
+    # field_from_image_live()
 
 
     # Uncomment the line below if you will work with images taken with the run manager sequence
 
-    # filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-09\\'
-    # initial_shot = 3619
-    # final_shot = 4119
+    filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-10\\'
+    initial_shot = 4161
+    final_shot = 4360
 
-    # # xmin = 400
-    # # xmax = 1000
-    # # ymin = 300
-    # # ymax = 700
+    # xmin = 400
+    # xmax = 1000
+    # ymin = 300
+    # ymax = 700
 
-    # xmin = 0
-    # xmax = 1280-1
-    # ymin = 0
-    # ymax = 960-1
+    xmin = 0
+    xmax = 1280-1
+    ymin = 0
+    ymax = 960-1
 
-    # field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder)
+    field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder)
 
 
 
