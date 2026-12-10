@@ -246,8 +246,8 @@ def main():
     # Uncomment the line below if you will work with images taken with the run manager sequence
 
     filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-10\\'
-    initial_shot = 4161
-    final_shot = 4360
+    initial_shot = 4385
+    final_shot = 4883
 
     # xmin = 400
     # xmax = 1000
