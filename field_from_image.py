@@ -186,6 +186,7 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
     shot_vector = np.arange(initial_shot, final_shot+1)
     
     for shot in shot_vector:
+        print('Processing shot', shot)
         filename_atoms = filefolder + 'Shot' + str(shot) + '_Atoms.pgm'
         with Image.open(filename_atoms) as image:
             image = np.array(image)
@@ -245,9 +246,9 @@ def main():
 
     # Uncomment the line below if you will work with images taken with the run manager sequence
 
-    filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-10\\'
-    initial_shot = 4894
-    final_shot = 5392
+    filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-16\\'
+    initial_shot = 7740
+    final_shot = 8739
 
     # xmin = 400
     # xmax = 1000
