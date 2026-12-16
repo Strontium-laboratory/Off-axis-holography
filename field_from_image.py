@@ -198,18 +198,50 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
             image = image[ymin:ymax, xmin:xmax]  # Crop the image to the desired region
             E0_probe = field_from_image_taken(image)
 
-        OD = np.log(np.abs(E0_probe)**2/np.abs(E0_atoms)**2)
-        phase = np.angle(E0_atoms/E0_probe)
-
         if shot == initial_shot:
-            OD_avg = OD
-            phase_avg = phase
-        else:
-            OD_avg += OD
-            phase_avg += phase
+            E0_atoms_average = E0_atoms
+            intensity_atoms_average = np.abs(E0_atoms)**2
+            intensity_probe_average = np.abs(E0_probe)**2
+            E0_probe_average = E0_probe
+            OD_average = np.log(np.abs(E0_probe)**2/np.abs(E0_atoms)**2)
+            phase_average = np.angle(E0_atoms * np.conj(E0_probe))
+            E0_product = E0_atoms * np.conj(E0_probe)
+            E0_product_average = E0_product
+            E0_product_crop = E0_product[0:ymin, :]
+            ref = E0_product_crop.sum(axis=(0, 1), keepdims=True)
+            E0_product_corrected = E0_product * np.exp(-1j * np.angle(ref))
+            E0_product_average2 = E0_product_corrected
+            E0_atoms_average = E0_atoms_average.astype(np.complex128)
+            E0_probe_average = E0_probe_average.astype(np.complex128)
+            E0_product_average = E0_product_average.astype(np.complex128)
+            E0_product_average2 = E0_product_average2.astype(np.complex128)
 
-    OD_avg /= len(shot_vector)
-    phase_avg /= len(shot_vector)
+        else:
+            E0_atoms_average += E0_atoms
+            E0_probe_average += E0_probe
+            intensity_atoms_average += np.abs(E0_atoms)**2
+            intensity_probe_average += np.abs(E0_probe)**2
+            E0_product = E0_atoms * np.conj(E0_probe)
+            E0_product_average += E0_product
+            OD_average += np.log(np.abs(E0_probe)**2/np.abs(E0_atoms)**2)
+            phase_average += np.angle(E0_atoms * np.conj(E0_probe))
+            E0_product_crop = E0_product[0:ymin, :]
+            ref = E0_product_crop.sum(axis=(0, 1), keepdims=True)
+            E0_product_corrected = E0_product * np.exp(-1j * np.angle(ref))
+            E0_product_average2 += E0_product_corrected
+
+    E0_atoms_average /= len(shot_vector)
+    E0_probe_average /= len(shot_vector)
+    E0_product_average /= len(shot_vector)
+    E0_product_average2 /= len(shot_vector)
+    OD_average /= len(shot_vector)
+    phase_average /= len(shot_vector)
+
+    OD = np.log(np.abs(E0_probe_average)**2/np.abs(E0_atoms_average)**2)
+    OD_average_2 = np.log(intensity_probe_average/intensity_atoms_average)
+    phase1 = np.angle(E0_product_average)
+    phase2 = np.angle(E0_product_average2)
+    phase3 = np.angle(E0_atoms_average * np.conj(E0_probe_average))
 
     year = filefolder[-11:-7]
     month = filefolder[-6:-4]
@@ -220,20 +252,50 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
     if not os.path.exists(folder_name):
         os.makedirs(folder_name)
 
-    np.save(folder_name+'\\'+'OD-'+str(initial_shot)+'-'+str(final_shot)+'.npy', OD_avg)
-    np.save(folder_name+'\\'+'phase-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase_avg)
+    np.save(folder_name+'\\'+'OD-'+str(initial_shot)+'-'+str(final_shot)+'.npy', OD)
+    np.save(folder_name+'\\'+'phase1-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase1)
+    np.save(folder_name+'\\'+'phase2-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase2)
+    np.save(folder_name+'\\'+'phase3-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase3)
+    np.save(folder_name+'\\'+'OD_average-'+str(initial_shot)+'-'+str(final_shot)+'.npy', OD_average)
+    np.save(folder_name+'\\'+'OD_average_2-'+str(initial_shot)+'-'+str(final_shot)+'.npy', OD_average_2)
+    np.save(folder_name+'\\'+'phase_average-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase_average)
 
-    plt.figure(figsize=(12, 5))
-    plt.subplot(1, 2, 1)
-    plt.imshow(OD_avg, cmap='viridis')
+    plt.figure(figsize=(18, 10))
+    plt.subplot(2, 4, 1)
+    plt.imshow(OD, cmap='viridis')
     plt.colorbar(label='Optical Density')
     plt.clim(0, 0.5)
     plt.title('Average Optical Density')
-    plt.subplot(1, 2, 2)
-    plt.imshow(phase_avg, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.subplot(2, 4, 2)
+    plt.imshow(phase1, cmap='twilight', vmin=-np.pi, vmax=np.pi)
     plt.colorbar(label='Phase (radians)')
-    plt.clim(-0.25, 0.25)
+    plt.clim(-0.5, 0.5)
     plt.title('Average Phase')
+    plt.subplot(2, 4, 3)
+    plt.imshow(phase2, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.colorbar(label='Phase (radians)')
+    plt.clim(-0.5, 0.5)
+    plt.title('Average Phase 2')
+    plt.subplot(2, 4, 4)
+    plt.imshow(phase3, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.colorbar(label='Phase (radians)')
+    plt.clim(-0.5, 0.5)
+    plt.title('Average Phase 3')
+    plt.subplot(2, 4, 5)
+    plt.imshow(OD_average, cmap='viridis')
+    plt.colorbar(label='Optical Density')
+    plt.clim(0, 0.5)
+    plt.title('Average Optical Density')
+    plt.subplot(2, 4, 6)
+    plt.imshow(OD_average_2, cmap='viridis')
+    plt.colorbar(label='Optical Density')
+    plt.clim(0, 0.5)
+    plt.title('Average Optical Density 2')
+    plt.subplot(2, 4, 7)
+    plt.imshow(phase_average, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.colorbar(label='Phase (radians)')
+    plt.clim(-0.5, 0.5)
+    plt.title('Average Phase 4')
     plt.tight_layout()
     plt.show()
 
@@ -249,7 +311,6 @@ def main():
     filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-16\\'
     initial_shot = 7740
     final_shot = 8739
-
     # xmin = 400
     # xmax = 1000
     # ymin = 300
