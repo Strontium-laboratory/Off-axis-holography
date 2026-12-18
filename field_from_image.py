@@ -243,6 +243,12 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
     phase2 = np.angle(E0_product_average2)
     phase3 = np.angle(E0_atoms_average * np.conj(E0_probe_average))
 
+    sigma = 2.0
+
+    E0_atoms_average_smooth = scipy.ndimage.gaussian_filter(E0_atoms_average, sigma=sigma)
+    E0_probe_average_smooth = scipy.ndimage.gaussian_filter(E0_probe_average, sigma=sigma)
+    phase4 = np.angle(E0_atoms_average_smooth * np.conj(E0_probe_average_smooth))
+
     year = filefolder[-11:-7]
     month = filefolder[-6:-4]
     day = filefolder[-3:-1]
@@ -256,6 +262,7 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
     np.save(folder_name+'\\'+'phase1-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase1)
     np.save(folder_name+'\\'+'phase2-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase2)
     np.save(folder_name+'\\'+'phase3-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase3)
+    np.save(folder_name+'\\'+'phase4-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase4)
     np.save(folder_name+'\\'+'OD_average-'+str(initial_shot)+'-'+str(final_shot)+'.npy', OD_average)
     np.save(folder_name+'\\'+'OD_average_2-'+str(initial_shot)+'-'+str(final_shot)+'.npy', OD_average_2)
     np.save(folder_name+'\\'+'phase_average-'+str(initial_shot)+'-'+str(final_shot)+'.npy', phase_average)
@@ -267,17 +274,17 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
     plt.clim(0, 0.5)
     plt.title('Average Optical Density')
     plt.subplot(2, 4, 2)
-    plt.imshow(phase1, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.imshow(phase1, cmap='twilight')
     plt.colorbar(label='Phase (radians)')
     plt.clim(-0.5, 0.5)
     plt.title('Average Phase')
     plt.subplot(2, 4, 3)
-    plt.imshow(phase2, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.imshow(phase2, cmap='twilight')
     plt.colorbar(label='Phase (radians)')
     plt.clim(-0.5, 0.5)
     plt.title('Average Phase 2')
     plt.subplot(2, 4, 4)
-    plt.imshow(phase3, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.imshow(phase3, cmap='twilight')
     plt.colorbar(label='Phase (radians)')
     plt.clim(-0.5, 0.5)
     plt.title('Average Phase 3')
@@ -292,10 +299,15 @@ def field_plot(initial_shot, final_shot, xmin, xmax, ymin, ymax, filefolder):
     plt.clim(0, 0.5)
     plt.title('Average Optical Density 2')
     plt.subplot(2, 4, 7)
-    plt.imshow(phase_average, cmap='twilight', vmin=-np.pi, vmax=np.pi)
+    plt.imshow(phase_average, cmap='twilight')
     plt.colorbar(label='Phase (radians)')
-    plt.clim(-0.5, 0.5)
-    plt.title('Average Phase 4')
+    plt.clim(-0.2, 0.2)
+    plt.title('Phase Average')
+    plt.subplot(2, 4, 8)
+    plt.imshow(phase4, cmap='twilight')
+    plt.colorbar(label='Phase (radians)')
+    plt.clim(-1.0, 1.0)
+    plt.title('Phase Average 4')
     plt.tight_layout()
     plt.show()
 
@@ -309,8 +321,8 @@ def main():
     # Uncomment the line below if you will work with images taken with the run manager sequence
 
     filefolder = 'C:\\Experiments\\Sr1 Data\\Data\\2026\\2026-12\\2026-12-16\\'
-    initial_shot = 7740
-    final_shot = 8739
+    initial_shot = 8871
+    final_shot = 10260
     # xmin = 400
     # xmax = 1000
     # ymin = 300
